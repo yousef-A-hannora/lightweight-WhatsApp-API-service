@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WhatsApp API — Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:        #0D1117;
+    --surface:   #161B22;
+    --border:    #21262D;
+    --green:     #25D366;
+    --green-dim: #1a9e4a;
+    --green-glow:rgba(37,211,102,0.15);
+    --text:      #E6EDF3;
+    --muted:     #8B949E;
+    --danger:    #F85149;
+    --warning:   #E3B341;
+    --mono:      'JetBrains Mono', monospace;
+    --sans:      'Inter', sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+    padding: 0 16px 80px;
+  }
+
+  /* ── Header ─────────────────────────────────────── */
+  header {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 48px 0 40px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 48px;
+  }
+
+  .logo-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: var(--green);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .logo-icon svg { width: 20px; height: 20px; fill: #0D1117; }
+
+  h1 {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+  }
+
+  .tagline {
+    color: var(--muted);
+    font-size: 14px;
+    margin-top: 4px;
+  }
+
+  /* ── Main container ──────────────────────────────── */
+  main { max-width: 680px; margin: 0 auto; }
+
+  /* ── Step label ──────────────────────────────────── */
+  .step-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--green);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 10px;
+  }
+
+  /* ── Card ────────────────────────────────────────── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 28px;
+    margin-bottom: 16px;
+  }
+
+  .card h2 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  .card p {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 20px;
+  }
+
+  /* ── Form ────────────────────────────────────────── */
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  input[type="text"], input[type="password"] {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    padding: 10px 14px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  input:focus { border-color: var(--green); }
+  input::placeholder { color: #4A5568; }
+
+  /* ── Buttons ─────────────────────────────────────── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 7px;
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 500;
+    border: none;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+    user-select: none;
+  }
+
+  .btn:active { transform: scale(0.98); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  .btn-primary {
+    background: var(--green);
+    color: #0D1117;
+    width: 100%;
+    justify-content: center;
+    margin-top: 16px;
+    font-weight: 600;
+  }
+  .btn-primary:hover:not(:disabled) { background: #2eef75; }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .btn-secondary:hover { color: var(--text); border-color: var(--muted); }
+
+  /* ── Status pill ─────────────────────────────────── */
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    font-family: var(--mono);
+  }
+
+  .status-pill .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .pill-connected    { background: rgba(37,211,102,0.12); color: var(--green); }
+  .pill-connected .dot { background: var(--green); box-shadow: 0 0 6px var(--green); animation: pulse 2s infinite; }
+
+  .pill-pending      { background: rgba(227,179,65,0.12); color: var(--warning); }
+  .pill-pending .dot { background: var(--warning); }
+
+  .pill-disconnected { background: rgba(248,81,73,0.12); color: var(--danger); }
+  .pill-disconnected .dot { background: var(--danger); }
+
+  .pill-unknown      { background: rgba(139,148,158,0.12); color: var(--muted); }
+  .pill-unknown .dot { background: var(--muted); }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* ── Token display ───────────────────────────────── */
+  .token-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .token-value {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--green);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .copy-btn {
+    flex-shrink: 0;
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 5px;
+    transition: color 0.15s;
+    display: flex;
+    align-items: center;
+  }
+  .copy-btn:hover { color: var(--text); }
+  .copy-btn svg { width: 15px; height: 15px; }
+
+  /* ── Status row ──────────────────────────────────── */
+  .status-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .status-meta {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .status-meta strong { color: var(--text); font-weight: 500; }
+
+  /* ── QR Scanner ──────────────────────────────────── */
+  #qr-section {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    padding: 28px 0 8px;
+  }
+
+  .qr-frame {
+    position: relative;
+    width: 220px; height: 220px;
+    margin-bottom: 20px;
+  }
+
+  /* Animated scanner corners */
+  .qr-frame::before, .qr-frame::after,
+  .qr-inner::before, .qr-inner::after {
+    content: '';
+    position: absolute;
+    width: 22px; height: 22px;
+    border-color: var(--green);
+    border-style: solid;
+  }
+  .qr-frame::before  { top:0;    left:0;  border-width: 3px 0 0 3px; border-radius: 4px 0 0 0; }
+  .qr-frame::after   { top:0;    right:0; border-width: 3px 3px 0 0; border-radius: 0 4px 0 0; }
+  .qr-inner::before  { bottom:0; left:0;  border-width: 0 0 3px 3px; border-radius: 0 0 0 4px; }
+  .qr-inner::after   { bottom:0; right:0; border-width: 0 3px 3px 0; border-radius: 0 0 4px 0; }
+
+  .qr-inner {
+    position: absolute;
+    inset: 0;
+  }
+
+  #qr-canvas-wrap {
+    position: absolute;
+    inset: 14px;
+    background: white;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  #qr-canvas-wrap canvas, #qr-canvas-wrap img {
+    width: 100% !important;
+    height: 100% !important;
+  }
+
+  .qr-hint {
+    font-size: 13px;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  /* scan line animation */
+  .scan-line {
+    position: absolute;
+    left: 14px; right: 14px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--green), transparent);
+    animation: scan 2s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes scan {
+    0%   { top: 14px;  opacity: 0; }
+    10%  { opacity: 1; }
+    90%  { opacity: 1; }
+    100% { top: 206px; opacity: 0; }
+  }
+
+  /* ── Alert ───────────────────────────────────────── */
+  .alert {
+    font-size: 13px;
+    padding: 10px 14px;
+    border-radius: 7px;
+    margin-top: 14px;
+    display: none;
+  }
+  .alert-error   { background: rgba(248,81,73,0.1); color: var(--danger); border: 1px solid rgba(248,81,73,0.25); }
+  .alert-success { background: rgba(37,211,102,0.1); color: var(--green); border: 1px solid rgba(37,211,102,0.25); }
+  .alert-info    { background: rgba(139,148,158,0.1); color: var(--text); border: 1px solid var(--border); }
+
+  /* ── Divider ─────────────────────────────────────── */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 48px 0;
+  }
+
+  /* ── Docs ────────────────────────────────────────── */
+  .docs-section h2 {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .docs-section > p {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 28px;
+  }
+
+  .endpoint-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 10px 16px;
+    margin-bottom: 20px;
+    width: 100%;
+  }
+
+  .method {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--green);
+    color: var(--bg);
+    padding: 3px 8px;
+    border-radius: 4px;
+  }
+
+  .path {
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--text);
+  }
+
+  .doc-subtitle {
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin: 20px 0 10px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin-bottom: 20px;
+  }
+
+  th {
+    text-align: left;
+    color: var(--muted);
+    font-weight: 500;
+    font-size: 12px;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    font-family: var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  tr:last-child td { border-bottom: none; }
+
+  td code {
+    font-family: var(--mono);
+    font-size: 12px;
+    background: var(--bg);
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: var(--green);
+  }
+
+  td:last-child { color: var(--muted); }
+
+  pre {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 16px;
+    overflow-x: auto;
+    margin: 8px 0 20px;
+    position: relative;
+  }
+
+  pre code {
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--text);
+  }
+
+  .pre-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .hlg { color: var(--green); }
+  .hlm { color: #79C0FF; }
+  .hlw { color: var(--warning); }
+  .hls { color: #A5D6FF; }
+  .hlc { color: var(--muted); font-style: italic; }
+
+  /* ── Footer ──────────────────────────────────────── */
+  footer {
+    max-width: 680px;
+    margin: 60px auto 0;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  footer a { color: var(--green); text-decoration: none; }
+
+  /* ── Spinner ─────────────────────────────────────── */
+  .spinner {
+    width: 14px; height: 14px;
+    border: 2px solid rgba(0,0,0,0.3);
+    border-top-color: currentColor;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+    display: inline-block;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── Connected state card ────────────────────────── */
+  #connected-card { display: none; }
+
+  .phone-display {
+    font-family: var(--mono);
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--green);
+    margin: 12px 0 4px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-row">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
+        <path d="M12 0C5.373 0 0 5.373 0 12c0 2.123.554 4.117 1.526 5.845L.057 23.882a.75.75 0 00.921.921l6.105-1.47A11.942 11.942 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.907 0-3.693-.5-5.24-1.374l-.376-.215-3.894.938.957-3.817-.234-.389A10 10 0 0112 2c5.514 0 10 4.486 10 10s-4.486 10-10 10z"/>
+      </svg>
+    </div>
+    <h1>WhatsApp API</h1>
+  </div>
+  <p class="tagline">Connect a phone number and start sending messages via REST API.</p>
+</header>
+
+<main>
+
+  <!-- ── STEP 1: Register ────────────────────────────────── -->
+  <div class="step-label">Step 1 — Register</div>
+  <div class="card" id="register-card">
+    <h2>Add a phone number</h2>
+    <p>Give this connection a label (e.g. "Support Bot" or "Personal"). You'll get an API token after scanning the QR code.</p>
+
+    <label for="label-input">Label</label>
+    <input type="text" id="label-input" placeholder="e.g. Support Bot" maxlength="60">
+
+    <div class="alert alert-error" id="register-error"></div>
+
+    <button class="btn btn-primary" id="register-btn" onclick="handleRegister()">
+      Register number
+    </button>
+  </div>
+
+  <!-- ── STEP 2: Scan QR ─────────────────────────────────── -->
+  <div class="step-label" id="step2-label" style="display:none">Step 2 — Scan QR</div>
+  <div class="card" id="qr-card" style="display:none">
+    <h2>Scan with WhatsApp</h2>
+    <p>Open WhatsApp on your phone → Settings → Linked Devices → Link a Device.</p>
+
+    <!-- Generate button — shown first -->
+    <button class="btn btn-primary" id="generate-qr-btn" onclick="handleGenerateQR()">
+      Generate QR Code
+    </button>
+
+    <!-- Spinner — shown while fetching -->
+    <div class="alert alert-info" id="qr-waiting" style="display:none; align-items:center; gap:10px;">
+      <span class="spinner" style="border-top-color:#e6edf3; flex-shrink:0;"></span>
+      Generating QR code…
+    </div>
+
+    <!-- QR frame — shown after fetch -->
+    <div id="qr-section">
+      <div class="qr-frame">
+        <div class="qr-inner"></div>
+        <div id="qr-canvas-wrap"></div>
+        <div class="scan-line"></div>
+      </div>
+      <p class="qr-hint">QR code expires in ~60 seconds — refresh if needed.</p>
+    </div>
+
+    <div class="alert alert-error" id="qr-error"></div>
+
+    <button class="btn btn-secondary" id="refresh-qr-btn" style="display:none; margin-top:14px;" onclick="fetchQR()">
+      ↻ Refresh QR
+    </button>
+  </div>
+
+  <!-- ── STEP 3: Connected ───────────────────────────────── -->
+  <div class="step-label" id="step3-label" style="display:none">Step 3 — Connected</div>
+  <div class="card" id="connected-card">
+    <div class="status-row">
+      <div>
+        <div class="phone-display" id="connected-phone">+20 XXX XXX XXXX</div>
+        <div class="status-meta">Connected as <strong id="connected-label">—</strong></div>
+      </div>
+      <span class="status-pill pill-connected">
+        <span class="dot"></span> connected
+      </span>
+    </div>
+
+    <div style="margin-top: 20px;">
+      <label>Your API Token</label>
+      <div class="token-box">
+        <span class="token-value" id="token-display">wapi_…</span>
+        <button class="copy-btn" onclick="copyToken()" title="Copy token">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+            <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
+          </svg>
+        </button>
+      </div>
+      <div class="alert alert-success" id="copy-confirm" style="margin-top:8px;">Token copied to clipboard!</div>
+    </div>
+
+    <div style="margin-top: 20px; display: flex; gap: 10px; flex-wrap: wrap;">
+      <button class="btn btn-secondary" onclick="handleDisconnect()">Disconnect</button>
+      <button class="btn btn-secondary" onclick="resetAll()">Use a different number</button>
+    </div>
+  </div>
+
+  <!-- ── Returning user: status check ───────────────────── -->
+  <div class="card" id="returning-card" style="display:none">
+    <div class="status-row">
+      <div>
+        <div class="status-meta" style="margin-bottom:4px;">Saved connection</div>
+        <div style="font-weight:600;" id="returning-label">—</div>
+      </div>
+      <span class="status-pill" id="returning-pill">
+        <span class="dot"></span> <span id="returning-status-text">checking…</span>
+      </span>
+    </div>
+    <div class="token-box" style="margin-top:16px;">
+      <span class="token-value" id="returning-token">—</span>
+      <button class="copy-btn" onclick="copyReturningToken()" title="Copy token">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+          <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2v1"/>
+        </svg>
+      </button>
+    </div>
+    <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+      <button class="btn btn-secondary" onclick="resetAll()">Register a different number</button>
+      <button class="btn btn-secondary" id="reconnect-btn" style="display:none;" onclick="handleReconnect()">Reconnect</button>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ── DOCS ───────────────────────────────────────────── -->
+  <section class="docs-section">
+    <h2>Send a message</h2>
+    <p>Use your API token to send WhatsApp messages to any number via a single HTTP request.</p>
+
+    <div class="endpoint-badge">
+      <span class="method">POST</span>
+      <span class="path">/send</span>
+    </div>
+
+    <div class="doc-subtitle">Headers</div>
+    <table>
+      <thead>
+        <tr><th>Header</th><th>Value</th><th>Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>x-api-token</code></td>
+          <td><code>wapi_…</code></td>
+          <td>Your API token — obtained after connecting a number</td>
+        </tr>
+        <tr>
+          <td><code>Content-Type</code></td>
+          <td><code>application/json</code></td>
+          <td>Always required</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="doc-subtitle">Request body</div>
+    <table>
+      <thead>
+        <tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>to</code></td>
+          <td><code>string</code></td>
+          <td>Recipient phone number with country code — no +, no spaces (e.g. <code>201012345678</code>)</td>
+        </tr>
+        <tr>
+          <td><code>message</code></td>
+          <td><code>string</code></td>
+          <td>The text message to send</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="doc-subtitle">Example — cURL</div>
+    <p class="pre-label">REQUEST</p>
+    <pre><code><span class="hlg">curl</span> <span class="hlm">-X POST</span> https://6b0f-156-202-18-222.ngrok-free.app/send \
+  <span class="hlm">-H</span> <span class="hls">"x-api-token: wapi_abc123…"</span> \
+  <span class="hlm">-H</span> <span class="hls">"Content-Type: application/json"</span> \
+  <span class="hlm">-d</span> <span class="hls">'{
+    "to": "201012345678",
+    "message": "Hello from the API!"
+  }'</span></code></pre>
+
+    <p class="pre-label">RESPONSE 200</p>
+    <pre><code>{
+  <span class="hlw">"success"</span>: <span class="hlg">true</span>,
+  <span class="hlw">"from"</span>: <span class="hls">"201098765432"</span>,
+  <span class="hlw">"to"</span>: <span class="hls">"201012345678"</span>,
+  <span class="hlw">"message"</span>: <span class="hls">"Hello from the API!"</span>
+}</code></pre>
+
+    <div class="doc-subtitle">Example — JavaScript (fetch)</div>
+    <pre><code><span class="hlm">const</span> res = <span class="hlm">await</span> <span class="hlg">fetch</span>(<span class="hls">'https://6b0f-156-202-18-222.ngrok-free.app/send'</span>, {
+  <span class="hlw">method</span>: <span class="hls">'POST'</span>,
+  <span class="hlw">headers</span>: {
+    <span class="hls">'x-api-token'</span>: <span class="hls">'wapi_abc123…'</span>,
+    <span class="hls">'Content-Type'</span>: <span class="hls">'application/json'</span>,
+  },
+  <span class="hlw">body</span>: <span class="hlg">JSON</span>.<span class="hlm">stringify</span>({
+    <span class="hlw">to</span>: <span class="hls">'201012345678'</span>,
+    <span class="hlw">message</span>: <span class="hls">'Hello from the API!'</span>,
+  }),
+});
+
+<span class="hlm">const</span> data = <span class="hlm">await</span> res.<span class="hlm">json</span>();
+<span class="hlg">console</span>.<span class="hlm">log</span>(data); <span class="hlc">// { success: true, from: '…', to: '…', message: '…' }</span></code></pre>
+
+    <div class="doc-subtitle">Error responses</div>
+    <table>
+      <thead>
+        <tr><th>Status</th><th>Reason</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>401</code></td><td>Missing API token</td></tr>
+        <tr><td><code>403</code></td><td>Invalid API token</td></tr>
+        <tr><td><code>400</code></td><td>Missing <code>to</code> or <code>message</code> field</td></tr>
+        <tr><td><code>503</code></td><td>Session not connected — scan the QR code first</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+</main>
+
+<footer>
+  <span>WhatsApp API — Multi-token gateway</span>
+  <span>Powered by <a href="https://github.com/WhiskeySockets/Baileys" target="_blank">Baileys</a></span>
+</footer>
+
+<script>
+  // ── Config ───────────────────────────────────────────────────────────────
+  const API_BASE = 'https://6b0f-156-202-18-222.ngrok-free.app'; // Change if deployed elsewhere
+
+  // ── State ────────────────────────────────────────────────────────────────
+  let currentUserId  = null;
+  let currentToken   = null;
+  let currentLabel   = null;
+  let statusInterval = null;
+  let qrPollInterval = null;
+
+  // ── Persist across page loads ─────────────────────────────────────────────
+  function saveSession(userId, token, label) {
+    localStorage.setItem('wa_user_id', userId);
+    localStorage.setItem('wa_token',   token);
+    localStorage.setItem('wa_label',   label);
+  }
+
+  function loadSession() {
+    return {
+      userId: localStorage.getItem('wa_user_id'),
+      token:  localStorage.getItem('wa_token'),
+      label:  localStorage.getItem('wa_label'),
+    };
+  }
+
+  function clearSession() {
+    localStorage.removeItem('wa_user_id');
+    localStorage.removeItem('wa_token');
+    localStorage.removeItem('wa_label');
+  }
+
+  // ── UI helpers ────────────────────────────────────────────────────────────
+  function show(id)   { const el = document.getElementById(id); if(el) el.style.display = 'block'; }
+  function hide(id)   { const el = document.getElementById(id); if(el) el.style.display = 'none';  }
+  function showFlex(id) { const el = document.getElementById(id); if(el) el.style.display = 'flex'; }
+
+  function setError(id, msg) {
+    const el = document.getElementById(id);
+    el.textContent = msg;
+    el.style.display = 'block';
+  }
+
+  function clearError(id) {
+    const el = document.getElementById(id);
+    el.style.display = 'none';
+    el.textContent = '';
+  }
+
+  function setBtn(id, label, disabled = false) {
+    const btn = document.getElementById(id);
+    btn.textContent = label;
+    btn.disabled = disabled;
+  }
+
+  // ── Status pill helper ────────────────────────────────────────────────────
+  function renderPill(el, textEl, status) {
+    el.className = 'status-pill';
+    const labels = {
+      open:         ['pill-connected',    'connected'],
+      qr_pending:   ['pill-pending',      'awaiting QR'],
+      disconnected: ['pill-disconnected', 'disconnected'],
+      logged_out:   ['pill-disconnected', 'logged out'],
+      no_session:   ['pill-unknown',      'no session'],
+    };
+    const [cls, txt] = labels[status] || ['pill-unknown', status];
+    el.classList.add(cls);
+    textEl.textContent = txt;
+  }
+
+  // ── Registration ──────────────────────────────────────────────────────────
+  async function handleRegister() {
+    const label = document.getElementById('label-input').value.trim();
+    if (!label) { setError('register-error', 'Please enter a label.'); return; }
+    clearError('register-error');
+
+    const btn = document.getElementById('register-btn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner" style="border-top-color:#0d1117"></span> Registering…';
+
+    try {
+      const res  = await fetch(`${API_BASE}/admin/users`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ label }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Registration failed');
+
+      currentUserId = data.user.id;
+      currentToken  = data.user.api_token;
+      currentLabel  = data.user.label;
+      saveSession(currentUserId, currentToken, currentLabel);
+
+      // Start session then show QR
+      await startAndShowQR();
+
+    } catch(err) {
+      setError('register-error', err.message);
+      btn.disabled = false;
+      btn.textContent = 'Register number';
+    }
+  }
+
+  // ── After register: show QR card with the Generate button ───────────────
+  async function startAndShowQR() {
+    hide('register-card');
+    show('step2-label');
+    show('qr-card');
+    // Reset to initial state: only the generate button visible
+    hide('qr-section');
+    hide('qr-waiting');
+    clearError('qr-error');
+    hide('refresh-qr-btn');
+    show('generate-qr-btn');
+  }
+
+  // ── User clicks "Generate QR Code" ────────────────────────────────────────
+  async function handleGenerateQR() {
+    hide('generate-qr-btn');
+    hide('qr-section');
+    hide('qr-error');
+    hide('refresh-qr-btn');
+    showFlex('qr-waiting');
+
+    // Start the WA session first
+    try {
+      await fetch(`${API_BASE}/session/start`, {
+        method: 'POST',
+        headers: { 'x-api-token': currentToken },
+      });
+    } catch(e) { /* ignore — fetchQR will surface the error */ }
+
+    await fetchQR();
+  }
+
+  // ── Fetch QR ──────────────────────────────────────────────────────────────
+  async function fetchQR() {
+    hide('qr-section');
+    showFlex('qr-waiting');
+    clearError('qr-error');
+    hide('refresh-qr-btn');
+
+    try {
+      const res  = await fetch(`${API_BASE}/session/qr`, {
+        headers: { 'x-api-token': currentToken },
+      });
+      const data = await res.json();
+
+      if (!res.ok) throw new Error(data.error || 'Could not get QR code');
+
+      // Render QR using qrious (canvas-based, no DOM quirks)
+      const wrap = document.getElementById('qr-canvas-wrap');
+      wrap.innerHTML = '';
+      const canvas = document.createElement('canvas');
+      wrap.appendChild(canvas);
+      new QRious({
+        element: canvas,
+        value: data.qr,
+        size: 192,
+        background: '#ffffff',
+        foreground: '#000000',
+        level: 'M',
+      });
+
+      hide('qr-waiting');
+      showFlex('qr-section');
+      show('refresh-qr-btn');
+
+      // Poll for connection
+      startStatusPolling();
+
+    } catch(err) {
+      hide('qr-waiting');
+      setError('qr-error', err.message);
+      show('refresh-qr-btn'); // let them retry without going back to generate
+    }
+  }
+
+  // ── Poll connection status ────────────────────────────────────────────────
+  function startStatusPolling() {
+    stopStatusPolling();
+    statusInterval = setInterval(checkStatus, 2500);
+  }
+
+  function stopStatusPolling() {
+    if (statusInterval) { clearInterval(statusInterval); statusInterval = null; }
+  }
+
+  async function checkStatus() {
+    if (!currentToken) return;
+    try {
+      const res  = await fetch(`${API_BASE}/session/status`, {
+        headers: { 'x-api-token': currentToken },
+      });
+      const data = await res.json();
+
+      if (data.live_status === 'open') {
+        stopStatusPolling();
+        showConnected(data);
+      }
+    } catch(e) { /* ignore transient errors */ }
+  }
+
+  // ── Show connected state ──────────────────────────────────────────────────
+  function showConnected(data) {
+    stopStatusPolling(); // Always stop polling once we're confirmed connected
+    hide('register-card');
+    hide('qr-card');
+    hide('step2-label');
+    hide('returning-card');
+    show('step3-label');
+    show('connected-card');
+
+    document.getElementById('connected-phone').textContent =
+      data.phone_number ? `+${data.phone_number}` : 'Connected';
+    document.getElementById('connected-label').textContent = currentLabel || data.label || '—';
+    document.getElementById('token-display').textContent   = currentToken;
+  }
+
+  // ── Copy token ────────────────────────────────────────────────────────────
+  function copyToken() {
+    navigator.clipboard.writeText(currentToken).then(() => {
+      const el = document.getElementById('copy-confirm');
+      el.style.display = 'block';
+      setTimeout(() => { el.style.display = 'none'; }, 2000);
+    });
+  }
+
+  function copyReturningToken() {
+    const token = document.getElementById('returning-token').textContent;
+    navigator.clipboard.writeText(token).then(() => {
+      const el = document.getElementById('copy-confirm');
+      el.style.display = 'block';
+      setTimeout(() => { el.style.display = 'none'; }, 2000);
+    });
+  }
+
+  // ── Disconnect ────────────────────────────────────────────────────────────
+  async function handleDisconnect() {
+    if (!currentToken) return;
+    try {
+      await fetch(`${API_BASE}/session/stop`, {
+        method: 'POST',
+        headers: { 'x-api-token': currentToken },
+      });
+    } catch(e) {}
+    resetAll();
+  }
+
+  async function handleReconnect() {
+    show('step2-label');
+    show('qr-card');
+    hide('returning-card');
+    hide('qr-section');
+    hide('qr-waiting');
+    clearError('qr-error');
+    hide('refresh-qr-btn');
+    show('generate-qr-btn');
+  }
+
+  // ── Reset everything ──────────────────────────────────────────────────────
+  function resetAll() {
+    stopStatusPolling();
+    clearSession();
+    currentUserId = null;
+    currentToken  = null;
+    currentLabel  = null;
+
+    // Reset UI
+    document.getElementById('label-input').value = '';
+    document.getElementById('register-btn').disabled = false;
+    document.getElementById('register-btn').textContent = 'Register number';
+    document.getElementById('qr-canvas-wrap').innerHTML = '';
+    clearError('register-error');
+    clearError('qr-error');
+
+    hide('step2-label'); hide('step3-label'); hide('qr-card');
+    hide('connected-card'); hide('returning-card');
+    show('register-card');
+  }
+
+  // ── On page load: check for existing session ──────────────────────────────
+  async function init() {
+    const { userId, token, label } = loadSession();
+    if (!token || !userId) return; // First visit — show registration
+
+    currentUserId = userId;
+    currentToken  = token;
+    currentLabel  = label;
+
+    // Show "returning user" card while checking
+    hide('register-card');
+    show('returning-card');
+    document.getElementById('returning-label').textContent  = label || '—';
+    document.getElementById('returning-token').textContent  = token;
+
+    const pill    = document.getElementById('returning-pill');
+    const pillTxt = document.getElementById('returning-status-text');
+    renderPill(pill, pillTxt, 'no_session');
+
+    try {
+      const res  = await fetch(`${API_BASE}/session/status`, {
+        headers: { 'x-api-token': token },
+      });
+
+      if (res.status === 403) {
+        // Token no longer valid in DB
+        clearSession();
+        show('register-card');
+        hide('returning-card');
+        return;
+      }
+
+      const data = await res.json();
+      renderPill(pill, pillTxt, data.live_status || data.db_status);
+
+      if (data.live_status === 'open') {
+        showConnected(data); // stopStatusPolling() is called inside showConnected
+      } else if (data.live_status === 'qr_pending') {
+        // Still waiting for scan — poll until connected
+        show('reconnect-btn');
+        startStatusPolling();
+      } else {
+        // disconnected / logged_out / no_session — don't poll, just show button
+        show('reconnect-btn');
+      }
+    } catch(e) {
+      renderPill(pill, pillTxt, 'disconnected');
+      show('reconnect-btn');
+    }
+  }
+
+  init();
+</script>
+</body>
+</html>
