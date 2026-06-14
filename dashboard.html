@@ -685,7 +685,7 @@
 
     <div class="doc-subtitle">Example — cURL</div>
     <p class="pre-label">REQUEST</p>
-    <pre><code><span class="hlg">curl</span> <span class="hlm">-X POST</span> https://6b0f-156-202-18-222.ngrok-free.app/send \
+    <pre><code><span class="hlg">curl</span> <span class="hlm">-X POST</span> http://127.0.0.1:3333/send \
   <span class="hlm">-H</span> <span class="hls">"x-api-token: wapi_abc123…"</span> \
   <span class="hlm">-H</span> <span class="hls">"Content-Type: application/json"</span> \
   <span class="hlm">-d</span> <span class="hls">'{
@@ -702,7 +702,7 @@
 }</code></pre>
 
     <div class="doc-subtitle">Example — JavaScript (fetch)</div>
-    <pre><code><span class="hlm">const</span> res = <span class="hlm">await</span> <span class="hlg">fetch</span>(<span class="hls">'https://6b0f-156-202-18-222.ngrok-free.app/send'</span>, {
+    <pre><code><span class="hlm">const</span> res = <span class="hlm">await</span> <span class="hlg">fetch</span>(<span class="hls">'http://127.0.0.1:3333/send'</span>, {
   <span class="hlw">method</span>: <span class="hls">'POST'</span>,
   <span class="hlw">headers</span>: {
     <span class="hls">'x-api-token'</span>: <span class="hls">'wapi_abc123…'</span>,
@@ -740,7 +740,7 @@
 
 <script>
   // ── Config ───────────────────────────────────────────────────────────────
-  const API_BASE = 'https://6b0f-156-202-18-222.ngrok-free.app'; // Change if deployed elsewhere
+  const API_BASE = 'http://127.0.0.1:3333'; // Change if deployed elsewhere
 
   // ── State ────────────────────────────────────────────────────────────────
   let currentUserId  = null;
